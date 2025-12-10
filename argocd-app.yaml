@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vaultwarden-demo
+  namespace: openshift-gitops
+spec:
+  destination:
+    namespace: vaultwarden-demo
+    server: https://kubernetes.default.svc
+  source:
+    repoURL: https://github.com/wmckinley1/openshift-demo
+    path: .
+    targetRevision: main
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

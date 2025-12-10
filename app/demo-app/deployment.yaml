@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+  namespace: vaultwarden-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app
+  template:
+    metadata:
+      labels:
+        app: demo-app
+    spec:
+      containers:
+        - name: app
+          image: nginx:stable
+          env:
+            - name: SECRET_MESSAGE
+              valueFrom:
+                secretKeyRef:
+                  name: demo-secret
+                  key: message
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          emptyDir: {}
+      initContainers:
+        - name: init
+          image: busybox
+          env:
+            - name: SECRET_MESSAGE
+              valueFrom:
+                secretKeyRef:
+                  name: demo-secret
+                  key: message
+          command:
+            - sh
+            - -c
+            - |
+              echo "<h1>$SECRET_MESSAGE</h1>" > /work/index.html
+          volumeMounts:
+            - name: html
+              mountPath: /work
